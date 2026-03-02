@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+/* ==============================
+   SUMMARY PAGE
+============================== */
+
+html, body {
+    background: #000 !important;
+    color: white;
+}
+
+/* Wrapper */
+.summary-wrapper {
+    min-height: 100vh;
+    padding: 80px 20px 60px;
+}
+
+.summary-container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Glass Section */
+.glass-section {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(25px);
+    border-radius: 20px;
+    padding: 35px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.7);
+    margin-bottom: 40px;
+}
+
+/* Scrollable Tables */
+.table-scroll-wrapper {
+    max-height: 400px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border-radius: 12px;
+    margin-top: 15px;
+}
+
+/* Sticky Header */
+.table-scroll-wrapper thead th {
+    position: sticky;
+    top: 0;
+    background: #0a0a0a;
+    z-index: 5;
+}
+
+/* Scrollbar */
+.table-scroll-wrapper::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-thumb {
+    background: #ffcc00;
+    border-radius: 10px;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
+}
+
+/* Table Style */
+.table-dark-custom {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255,255,255,0.04);
+    color: white;
+}
+
+.table-dark-custom th,
+.table-dark-custom td {
+    padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.table-dark-custom tbody tr:hover {
+    background: rgba(255,255,255,0.07);
+}
+
+/* Buttons */
+.btn-primary-custom {
+    background: linear-gradient(135deg,#ffcc00,#ffaa00);
+    color: black;
+    border-radius: 50px;
+    padding: 10px 24px;
+    font-weight: 600;
+    border: none;
+    transition: 0.3s ease;
+}
+
+.btn-primary-custom:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 30px rgba(255,200,0,0.5);
+}
+
+.btn-glass {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 50px;
+    padding: 10px 22px;
+    transition: 0.3s ease;
+}
+
+.btn-glass:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+}
+
+.section-title {
+    margin-bottom: 10px;
+}
+</style>
+
+<div class="summary-wrapper">
+<div class="summary-container">
+
+    <div class="glass-section">
+        <h2 class="section-title">Exam Seating Summary</h2>
+        <p style="color: rgba(255,255,255,0.6);">
+            Review your selections before running the seating algorithm.
+        </p>
+    </div>
+
+    <!-- Students -->
+    <div class="glass-section">
+        <h4>
+            <span class="badge bg-warning text-dark">{{ student_count }}</span>
+            Students Selected
+        </h4>
+
+        <div class="table-scroll-wrapper">
+            <table class="table-dark-custom">
+                <thead>
+                    <tr>
+                        {% for col in student_columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if temp_students %}
+                        {% for row in temp_students %}
+                        <tr>
+                            {% for cell in row %}
+                            <td>{{ cell }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="{{ student_columns|length }}">
+                                <em>No students selected.</em>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Classrooms -->
+    <div class="glass-section">
+        <h4>
+            <span class="badge bg-success">{{ classroom_count }}</span>
+            Classrooms Selected
+        </h4>
+
+        <div class="table-scroll-wrapper scroll-target">
+            <table class="table-dark-custom">
+                <thead>
+                    <tr>
+                        {% for col in classroom_columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if temp_classrooms %}
+                        {% for row in temp_classrooms %}
+                        <tr>
+                            {% for cell in row %}
+                                {% if forloop.last %}
+                                <td style="font-weight:bold; color:#ffcc00;">
+                                    {{ cell }}
+                                </td>
+                                {% else %}
+                                <td>{{ cell }}</td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="{{ classroom_columns|length }}">
+                                <em>No classrooms selected.</em>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Teachers -->
+    <div class="glass-section">
+        <h4>
+            <span class="badge bg-info text-dark">{{ teacher_count }}</span>
+            Teachers Selected
+        </h4>
+
+        <div class="table-scroll-wrapper">
+            <table class="table-dark-custom">
+                <thead>
+                    <tr>
+                        {% for col in teacher_columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if temp_teachers %}
+                        {% for row in temp_teachers %}
+                        <tr>
+                            {% for cell in row %}
+                            <td>{{ cell }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="{{ teacher_columns|length }}">
+                                <em>No teachers selected.</em>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex gap-3 justify-content-end mt-4">
+        <a href="{% url 'teacher_details_view' %}" class="btn-glass">
+            ← Back
+        </a>
+
+        <button type="button"
+                class="btn-primary-custom"
+                id="runAlgoBtn"
+                onclick="runSeatingAlgorithm()">
+            Run Seating Algorithm →
+        </button>
+    </div>
+
+</div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+    const t = document.querySelector('.scroll-target');
+    if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+function runSeatingAlgorithm() {
+    const btn = document.getElementById('runAlgoBtn');
+    btn.disabled = true;
+    btn.innerHTML = 'Running...';
+
+    fetch('/api/run-seating/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            alert('✓ Allocation complete!\n' +
+                  data.summary_entries + ' allocations created.');
+            window.location.href = '/console/arrangement/';
+        } else {
+            alert('Error: ' + (data.error || 'Unknown error'));
+            btn.disabled = false;
+            btn.innerHTML = 'Run Seating Algorithm →';
+        }
+    })
+    .catch(error => {
+        alert('Error running algorithm.');
+        btn.disabled = false;
+        btn.innerHTML = 'Run Seating Algorithm →';
+    });
+}
+</script>
+
+{% endblock %}

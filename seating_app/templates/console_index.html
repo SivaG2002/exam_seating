@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+/* ==============================
+   CONSOLE PAGE STYLING
+============================== */
+body {
+  background-color: black;
+}
+.console-page {
+    min-height: 100vh;
+    background: radial-gradient(circle at top left, #1a1a1a, #000000 70%);
+    padding: 80px 20px 60px;
+    color: white;
+}
+
+.console-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Header */
+.console-header {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.console-header h1 {
+    font-size: 2.8rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.console-header p {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.6);
+}
+
+/* Glass Cards */
+.console-card {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(25px);
+    border-radius: 25px;
+    padding: 50px 35px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+    transition: all 0.35s ease;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.console-card:hover {
+    transform: translateY(-12px);
+    border-color: rgba(255, 204, 0, 0.4);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+}
+
+/* Icon */
+.console-icon {
+    font-size: 50px;
+    margin-bottom: 25px;
+    color: #ffcc00;
+}
+
+/* Title */
+.console-card h3 {
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+/* Description */
+.console-card p {
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 30px;
+}
+
+/* Buttons */
+.console-btn {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+
+.btn-yellow {
+    background: linear-gradient(135deg,#ffcc00,#ffaa00);
+    color: black;
+    box-shadow: 0 10px 25px rgba(255,200,0,0.4);
+}
+
+.btn-yellow:hover {
+    transform: scale(1.05);
+    box-shadow: 0 20px 45px rgba(255,200,0,0.6);
+}
+
+.btn-glass {
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(15px);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.btn-glass:hover {
+    transform: scale(1.05);
+    background: rgba(255,255,255,0.2);
+}
+
+/* Info Section */
+.console-info {
+    margin-top: 70px;
+    text-align: center;
+    color: rgba(255,255,255,0.6);
+}
+
+.console-info h5 {
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.console-info p {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+</style>
+
+<div class="console-page">
+    <div class="console-container">
+
+        <!-- HEADER -->
+        <div class="console-header">
+            <h1>Seating Allocation Console</h1>
+            <p>Manage student data sources and generate optimized exam seating layouts.</p>
+        </div>
+
+        <!-- ACTION CARDS -->
+        <div class="row g-5">
+
+            <!-- Upload Excel -->
+            <div class="col-md-6">
+                <div class="console-card text-center">
+                    <div class="console-icon">
+                        <i class="fas fa-file-excel"></i>
+                    </div>
+                    <h3>Upload Excel File</h3>
+                    <p>
+                        Upload structured student data in Excel format. 
+                        The system validates and processes the file automatically 
+                        before generating the seating arrangement.
+                    </p>
+                    <a href="{% url 'upload_excel' %}" class="console-btn btn-yellow">
+                        Upload & Process
+                    </a>
+                </div>
+            </div>
+
+            <!-- Fetch from DB -->
+            <div class="col-md-6">
+                <div class="console-card text-center">
+                    <div class="console-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3>Fetch from Database</h3>
+                    <p>
+                        Retrieve student data directly from the database. 
+                        Ideal for institutions already maintaining structured 
+                        academic records.
+                    </p>
+                    <a href="{% url 'fetch_from_db' %}" class="console-btn btn-glass">
+                        Fetch & Generate
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- INFO SECTION -->
+        <div class="console-info">
+            <h5>How It Works</h5>
+            <p>
+                The system uses constraint-based allocation logic to ensure 
+                zero duplicate entries, fair department distribution, and 
+                optimized seating capacity utilization across all halls.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

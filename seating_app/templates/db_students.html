@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+/* ==============================
+   STUDENTS FROM DB PAGE
+============================== */
+
+body {
+  background-color: black;
+}
+
+.db-page {
+    min-height: 100vh;
+    background: radial-gradient(circle at top left, #111111, #000000 70%);
+    padding: 80px 20px 60px;
+    color: white;
+}
+
+.db-container {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+/* Header */
+.db-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.db-header h3 {
+    font-size: 2.3rem;
+    font-weight: 700;
+}
+
+.db-header p {
+    color: rgba(255,255,255,0.6);
+}
+
+/* Glass Card */
+.glass-card-dark {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(25px);
+    border-radius: 25px;
+    padding: 40px;
+    border: 1px solid rgba(255,255,255,0.15); 
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    margin-bottom: 40px;
+}
+
+/* Inputs */
+.form-control,
+.form-select {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background: rgba(255,255,255,0.15);
+    border-color: #ffcc00;
+    box-shadow: none;
+    color: white;
+}
+
+/* Buttons */
+.btn-yellow {
+    background: linear-gradient(135deg,#ffcc00,#ffaa00);
+    color: black;
+    border-radius: 50px;
+    padding: 10px 24px;
+    font-weight: 600;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-yellow:hover {
+    transform: scale(1.05);
+    box-shadow: 0 15px 40px rgba(255,200,0,0.5);
+}
+
+.btn-glass {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 50px;
+    padding: 10px 24px;
+    transition: all 0.3s ease;
+}
+
+.btn-glass:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+}
+
+/* Table */
+.table-dark-custom {
+    background: rgba(255,255,255,0.05);
+    color: white;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.table-dark-custom th {
+    background: rgba(255,255,255,0.1);
+}
+
+.table-dark-custom tr:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+.info-text {
+    color: rgba(255,255,255,0.7);
+}
+
+.section-title {
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+</style>
+
+<div class="db-page">
+<div class="db-container">
+
+    <!-- HEADER -->
+    <div class="db-header">
+        <h3>Students from Database</h3>
+        <p>Filter and select student records before generating seating allocation.</p>
+    </div>
+
+    <div class="glass-card-dark">
+
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        <!-- FILTER FORM -->
+        <form method="post" class="row g-3 align-items-end mb-4">
+            {% csrf_token %}
+
+            <div class="col-md-4">
+                <label>Department</label>
+                <select name="departments" multiple class="form-select">
+                    {% for dept in departments %}
+                    <option value="{{ dept }}" {% if dept in selected_departments %}selected{% endif %}>
+                        {{ dept }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label>Year</label>
+                <select name="years" multiple class="form-select">
+                    {% for y in years %}
+                    <option value="{{ y }}" {% if y|stringformat:"s" in selected_years %}selected{% endif %}>
+                        {{ y }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-5">
+                <button type="submit" name="action" value="add" class="btn-yellow">
+                    Add Filtered to Temp
+                </button>
+                <button type="submit" name="action" value="clear" class="btn-glass ms-2">
+                    Clear Temp Set
+                </button>
+            </div>
+
+        </form>
+
+        <!-- INFO -->
+        <div class="info-text mb-3">
+            Temporary selection count: <strong>{{ temp_count }}</strong>
+            {% if filtered_count is not None %}
+                | Filtered results: <strong>{{ filtered_count }}</strong>
+            {% endif %}
+        </div>
+
+        <!-- TABLE -->
+        <div class="scroll-target" style="max-height:400px; overflow:auto;">
+            <table class="table table-dark-custom table-bordered table-sm">
+                <thead>
+                    <tr>
+                        {% for col in columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if students %}
+                        {% for row in students %}
+                        <tr>
+                            {% for cell in row %}
+                            <td>{{ cell }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="{{ columns|length }}">
+                                <em class="info-text">No students match the selected filters.</em>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+    const t = document.querySelector('.scroll-target');
+    if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+});
+</script>
+
+    </div>
+
+    <!-- NEXT BUTTON -->
+    <div class="d-flex justify-content-end mt-4">
+        <a href="{% url 'student_details' %}" class="btn-glass">
+            Next Step →
+        </a>
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

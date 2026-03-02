@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+/* ==============================
+   SEATING DISTRIBUTION PAGE
+============================== */
+
+html, body {
+    background: #000 !important;
+    color: white;
+}
+
+/* Wrapper */
+.distribution-wrapper {
+    min-height: 100vh;
+    padding: 80px 20px 60px;
+}
+
+.distribution-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Glass Card */
+.glass-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(25px);
+    border-radius: 25px;
+    padding: 40px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.7);
+}
+
+/* Titles */
+.section-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+/* Input Styling */
+input[type="number"] {
+    background: rgba(255,255,255,0.08) !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    color: white !important;
+    border-radius: 10px !important;
+    padding: 8px 12px;
+}
+
+input[type="number"]:focus {
+    border-color: #ffcc00 !important;
+    box-shadow: none !important;
+}
+
+/* Buttons */
+.btn-primary-custom {
+    background: linear-gradient(135deg,#ffcc00,#ffaa00);
+    color: black;
+    border-radius: 50px;
+    padding: 8px 22px;
+    font-weight: 600;
+    border: none;
+    transition: 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-primary-custom:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 30px rgba(255,200,0,0.5);
+}
+
+.btn-glass {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 50px;
+    padding: 8px 20px;
+    transition: 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-glass:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+}
+
+.btn-success-custom {
+    background: #00cc66;
+    border: none;
+    border-radius: 50px;
+    padding: 8px 20px;
+    color: white;
+    transition: 0.3s ease;
+}
+
+.btn-success-custom:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(0,200,100,0.4);
+}
+
+/* Success Alert */
+.alert-success-custom {
+    background: rgba(0,200,100,0.2);
+    border: 1px solid rgba(0,200,100,0.4);
+    border-radius: 12px;
+    padding: 10px 15px;
+}
+</style>
+
+<div class="distribution-wrapper">
+<div class="distribution-container">
+
+    <div class="glass-card">
+
+        <h2 class="section-title">Seating Distribution</h2>
+        <p style="color: rgba(255,255,255,0.7);">
+            Set students per bench once. This value will apply to all selected classrooms.
+        </p>
+
+        <hr style="border-color: rgba(255,255,255,0.1);">
+
+        {% if saved %}
+        <div class="alert-success-custom mb-3">
+            ✓ Seating distribution saved successfully!
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="global-spb">
+                    <strong>Students per bench (global)</strong>
+                </label>
+
+                <input type="number"
+                       id="global-spb"
+                       name="students_per_bench"
+                       min="0"
+                       class="form-control form-control-sm"
+                       value="{{ global_spb }}"
+                       placeholder="e.g., 2">
+
+                {% if max_columns %}
+                <small style="color: rgba(255,255,255,0.6);">
+                    (max seats per bench among classrooms: {{ max_columns }})
+                </small>
+                {% endif %}
+            </div>
+
+            <p style="color: rgba(255,255,255,0.5);">
+                Classroom-specific settings are intentionally hidden.
+            </p>
+
+            <div class="d-flex gap-3 justify-content-end mt-4 flex-wrap">
+                <a href="{% url 'teacher_details_view' %}" class="btn-glass">
+                    ← Back
+                </a>
+
+                <button type="submit" class="btn-success-custom">
+                    Save Distribution
+                </button>
+
+                <a href="{% url 'summary_page' %}" class="btn-primary-custom">
+                    Next →
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

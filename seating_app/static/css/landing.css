@@ -1,0 +1,350 @@
+/* =========================
+   GLOBAL
+========================= */
+
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    background: #f5f5f5;
+    overflow-x: hidden;
+}
+
+section {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 80px 0;
+}
+
+/* =========================
+   NAVBAR
+========================= */
+
+.custom-navbar {
+    padding: 8px 0 !important;
+}
+
+.navbar-logo {
+    padding: 5px 15px 5px 0 !important;
+    margin: 0 !important;
+    display: inline-flex;
+    /* align-items: center; */
+    flex-shrink: 0;
+}
+
+.logo-img {
+    height: 150px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+   
+}
+
+.nav-pill {
+    padding: 6px 12px !important;
+    font-size: 0.95rem;
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+.hero {
+    background:
+        linear-gradient(
+            135deg,
+            rgba(0, 0, 0, 0.85),
+            rgba(0, 0, 0, 0.65)
+        ),
+        url('../assets/img/img1.png');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero h1 {
+    font-weight: 700;
+}
+
+.hero-card {
+    background: rgba(220, 220, 220, 0.073);
+    backdrop-filter: blur(5px);
+    padding: 50px 40px;
+    border-radius: 20px;
+    /* border: 1px solid rgba(255, 255, 255, 0.15); */
+    /* box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); */
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    /* background: radial-gradient(circle, rgba(255,215,0,0.6), transparent 70%); */
+    top: -100px;
+    left: -100px;
+    animation: float 8s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+    from { transform: translateY(0px); }
+    to { transform: translateY(40px); }
+}
+
+/* =========================
+   LIQUID GLASS CARDS
+========================= */
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(25px);
+    border-radius: 25px;
+    padding: 40px;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+    transition: 0.4s ease;
+}
+
+.glass-card:hover {
+    transform: translateY(-10px);
+}
+
+/* =========================
+   WATER DROP EFFECT (RAIN)
+========================= */
+
+.drops {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+}
+
+.water-drop {
+    position: absolute;
+    z-index: 100000;
+    display: block;
+    height: 25px;
+    width: 25px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.03);
+    background: 
+        radial-gradient(ellipse at center 75%, #ffffff, rgba(255,255,255,0) 60%);
+    box-shadow:
+        inset 0 0px 6px rgba(0,0,0,.5),
+        inset 0 -1px 6px rgba(0,0,0,.4),
+        inset 0 8px 3px rgba(0,0,0,.3),
+        inset 0 10px 3px rgba(255,255,255,.1),
+        0 3px 6px rgba(0,0,0,.5);
+}
+
+/* =========================
+   STATS
+========================= */
+
+.stats {
+    background: linear-gradient(135deg, #000000, #111111);
+    color: white;
+    text-align: center;
+}
+
+.counter {
+    font-size: 48px;
+    font-weight: 700;
+    color: gold;
+}
+
+/* =========================
+   FEATURES
+========================= */
+
+.features {
+    background: linear-gradient(135deg, #111, #000);
+    color: white;
+}
+
+.feature-card {
+    text-align: center;
+    color: white;
+}
+
+/* =========================
+   ALGORITHM
+========================= */
+
+.algorithm {
+    background: linear-gradient(135deg, #000, #222);
+    color: white;
+}
+
+/* =========================
+   CONTACT
+========================= */
+
+.contact {
+    background: linear-gradient(135deg, #111, #000);
+    color: white;
+}
+
+.contact-form input,
+.contact-form textarea {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: white;
+}
+
+.contact-form input::placeholder,
+.contact-form textarea::placeholder {
+    color: rgba(255,255,255,0.6);
+}
+
+.footer {
+    background: #2a2a2a;
+    color: white;
+}
+
+
+/* =====================================
+   FULL ROUNDED GLASS NAVBAR BUTTON
+===================================== */
+
+.glass-full-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 24px;
+    margin: 0 6px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+    color: white !important;
+    overflow: hidden;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px);
+    box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.6),
+        inset 0 0 8px rgba(255,255,255,0.4),
+        0 6px 20px rgba(0,0,0,0.25);
+    transition: transform 0.2s ease;
+}
+
+/* Remove hover effect completely */
+.glass-full-btn:hover {
+    transform: none;
+}
+
+/* Keep text above slide */
+.glass-full-btn span {
+    position: relative;
+    z-index: 3;
+}
+
+/* Sliding liquid effect */
+.glass-slide {
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 120%;
+    height: 100%;
+    background: linear-gradient(
+        120deg,
+        rgba(255,255,255,0.5),
+        rgba(255,255,255,0.1)
+    );
+    transform: skewX(-20deg);
+    transition: 0.6s cubic-bezier(0.175,0.885,0.32,1.4);
+}
+
+/* Slide ONLY when clicked */
+.glass-full-btn:active .glass-slide {
+    left: 120%;
+}
+
+/* Elastic press */
+.glass-full-btn:active {
+    transform: scale(0.94);
+}
+
+/* PRIMARY VERSION (Login / Console) */
+.glass-primary {
+    background: linear-gradient(135deg,#ffcc00,#ffaa00);
+    color: black !important;
+    font-weight: 600;
+    box-shadow:
+        0 8px 25px rgba(255,200,0,0.5),
+        inset 0 2px 6px rgba(255,255,255,0.8);
+}
+
+/* ================================
+   SEGMENTED GLASS NAVBAR
+================================ */
+
+.nav-pill-wrapper {
+    position: relative;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(12px);
+    padding: 6px;
+    border-radius: 999px;
+    display: flex;
+    gap: 6px;
+}
+
+/* Each button */
+.nav-pill {
+    position: relative;
+    padding: 8px 22px;
+    border-radius: 999px;
+    color: white !important;
+    font-weight: 500;
+    z-index: 2;
+    text-align: center;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+/* Login special style */
+.nav-login {
+    background: linear-gradient(135deg,#ffcc00,#ffaa00);
+    color: black !important;
+    font-weight: 600;
+}
+
+/* Sign Out button style */
+.nav-signout {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+    color: white !important;
+    font-weight: 600;
+}
+
+/* Sliding active indicator */
+.nav-pill-indicator {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    height: calc(100% - 12px);
+    width: 0;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(20px);
+    box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.6),
+        inset 0 0 10px rgba(255,255,255,0.4);
+    transition: all 0.45s cubic-bezier(0.175,0.885,0.32,1.4);
+    z-index: 1;
+}

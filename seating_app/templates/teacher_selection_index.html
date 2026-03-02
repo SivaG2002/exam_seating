@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+/* ==============================
+   SELECT TEACHERS PAGE
+============================== */
+
+body {
+    background: #000;
+    color: white;
+}
+
+.teacher-wrapper {
+    min-height: 100vh;
+    padding: 80px 20px 60px;
+}
+
+.teacher-container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* Header */
+.page-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.page-header h3 {
+    font-size: 2.4rem;
+    font-weight: 700;
+}
+
+.page-header p {
+    color: rgba(255,255,255,0.6);
+}
+
+/* Glass Card */
+.glass-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 25px;
+    padding: 50px 40px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    transition: 0.35s ease;
+    text-align: center;
+    height: 100%;
+}
+
+.glass-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(255,204,0,0.4);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+}
+
+/* Icons */
+.teacher-icon {
+    font-size: 55px;
+    margin-bottom: 25px;
+    color: #ffcc00;
+}
+
+/* Buttons */
+.btn-primary-custom {
+    background: linear-gradient(135deg,#ffcc00,#ffaa00);
+    color: black;
+    border-radius: 50px;
+    padding: 12px 30px;
+    font-weight: 600;
+    border: none;
+    text-decoration: none;
+    transition: 0.3s ease;
+    display: inline-block;
+}
+
+.btn-primary-custom:hover {
+    transform: scale(1.05);
+    box-shadow: 0 15px 40px rgba(255,200,0,0.5);
+}
+
+.btn-glass {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 50px;
+    padding: 12px 30px;
+    text-decoration: none;
+    transition: 0.3s ease;
+    display: inline-block;
+}
+
+.btn-glass:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+}
+</style>
+
+<div class="teacher-wrapper">
+<div class="teacher-container">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h3>Select Teachers</h3>
+        <p>Choose how you want to provide teacher data for seating supervision allocation.</p>
+    </div>
+
+    <!-- OPTIONS -->
+    <div class="row g-5">
+
+        <!-- Upload Excel -->
+        <div class="col-md-6">
+            <div class="glass-card">
+                <div class="teacher-icon">
+                    <i class="fas fa-file-upload"></i>
+                </div>
+                <h4>Upload Teacher Excel</h4>
+                <p>
+                    Upload structured teacher data from an Excel file.
+                    Suitable for bulk imports.
+                </p>
+                <a href="{% url 'upload_teacher_excel' %}" class="btn-primary-custom">
+                    Upload Excel
+                </a>
+            </div>
+        </div>
+
+        <!-- Fetch from DB -->
+        <div class="col-md-6">
+            <div class="glass-card">
+                <div class="teacher-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <h4>Fetch from Database</h4>
+                <p>
+                    Retrieve teacher data directly from the system database.
+                    Recommended for pre-configured systems.
+                </p>
+                <a href="{% url 'teacher_selection' %}" class="btn-glass">
+                    Fetch from DB
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+{% endblock %}

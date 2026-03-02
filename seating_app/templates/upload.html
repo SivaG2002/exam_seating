@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    body {
+  background-color: black;
+}
+/* ===============================
+   DARK UPLOAD PAGE
+================================ */
+
+.upload-page {
+    min-height: 100vh;
+    background: radial-gradient(circle at top left, #111111, #000000 70%);
+    padding: 80px 20px 60px;
+    color: white;
+}
+
+.upload-container {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+/* Header */
+.upload-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.upload-header h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.upload-header p {
+    color: rgba(255,255,255,0.6);
+}
+
+/* Glass Card */
+.glass-card-dark {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(25px);
+    border-radius: 25px;
+    padding: 40px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    margin-bottom: 40px;
+}
+
+/* Inputs */
+.form-control,
+.form-select {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background: rgba(255,255,255,0.15);
+    border-color: #ffcc00;
+    box-shadow: none;
+    color: white;
+}
+
+/* Buttons */
+.btn-yellow {
+    background: linear-gradient(135deg,#ffcc00,#ffaa00);
+    color: black;
+    border-radius: 50px;
+    padding: 10px 24px;
+    font-weight: 600;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-yellow:hover {
+    transform: scale(1.05);
+    box-shadow: 0 15px 40px rgba(255,200,0,0.5);
+}
+
+.btn-glass {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 50px;
+    padding: 10px 24px;
+    transition: all 0.3s ease;
+}
+
+.btn-glass:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+}
+
+/* Table */
+.table-dark-custom {
+    background: rgba(255,255,255,0.05);
+    color: white;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.table-dark-custom th {
+    background: rgba(255,255,255,0.1);
+}
+
+.table-dark-custom tr:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+/* Pagination */
+.pagination-btn {
+    border-radius: 50px;
+    padding: 8px 18px;
+    margin-right: 10px;
+}
+
+.info-text {
+    color: rgba(255,255,255,0.6);
+}
+</style>
+
+<div class="upload-page">
+<div class="upload-container">
+
+    <!-- HEADER -->
+    <div class="upload-header">
+        <h2>Upload Student Excel File</h2>
+        <p>Import student records and prepare for intelligent seating allocation.</p>
+    </div>
+
+    <!-- UPLOAD CARD -->
+    <div class="glass-card-dark">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-4">
+                <input type="file" name="excel_file" accept=".xlsx,.xls" class="form-control" required>
+            </div>
+            <button type="submit" class="btn-yellow">Upload & Process</button>
+        </form>
+    </div>
+
+{% if has_uploaded %}
+
+    <!-- FILTER + EXPORT CARD -->
+    <div class="glass-card-dark">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4>Uploaded Student Data</h4>
+            <a href="{% url 'student_details' %}" class="btn-yellow">Next Step</a>
+        </div>
+
+        <form method="post" class="row g-3 align-items-end mb-4">
+            {% csrf_token %}
+
+            <div class="col-md-3">
+                <label>Year</label>
+                <select name="years" multiple class="form-select">
+                    {% for year in years %}
+                    <option value="{{ year }}" {% if year in selected_years %}selected{% endif %}>{{ year }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label>Department</label>
+                <select name="departments" multiple class="form-select">
+                    {% for dept in departments %}
+                    <option value="{{ dept }}" {% if dept in selected_departments %}selected{% endif %}>{{ dept }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label>Format</label>
+                <select name="format" class="form-select">
+                    <option value="csv" {% if selected_format == 'csv' %}selected{% endif %}>CSV</option>
+                    <option value="xlsx" {% if selected_format == 'xlsx' %}selected{% endif %}>Excel</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <button type="submit" name="action" value="add" class="btn-yellow">Add</button>
+                <button type="submit" name="action" value="clear" class="btn-glass">Clear</button>
+                <button type="submit" name="action" value="export" class="btn-glass">Download</button>
+            </div>
+
+        </form>
+
+        <div class="info-text mb-3">
+            Temporary selection count: <strong>{{ temp_count }}</strong>
+        </div>
+
+        <!-- TABLE -->
+        <div class="scroll-target" style="overflow-x:auto;">
+            <table class="table table-dark-custom table-bordered">
+                <thead>
+                    <tr>
+                        {% for col in columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in excel_data %}
+                    <tr>
+                        {% for cell in row %}
+                        <td>{{ cell }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGINATION -->
+        {% if page_obj %}
+        <div class="mt-3">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="btn-glass pagination-btn">Previous</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="btn-yellow pagination-btn">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+    const t = document.querySelector('.scroll-target');
+    if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+});
+</script>
+
+    {% if seating_result %}
+    <!-- SEATING RESULT -->
+    <div class="glass-card-dark">
+        <h5 class="mb-3">Seating Algorithm Output</h5>
+        <div class="scroll-target" style="overflow-x:auto;">
+            <table class="table table-dark-custom table-sm table-bordered">
+                <thead>
+                    <tr>
+                        {% for col in columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in seating_result %}
+                    <tr>
+                        {% for cell in row %}
+                        <td>{{ cell }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+{% else %}
+    <div class="glass-card-dark text-center">
+        <p class="info-text">
+            No Excel file uploaded for this session.
+            You can also <a href="{% url 'fetch_from_db' %}" class="text-warning">Fetch from Database</a>.
+        </p>
+    </div>
+{% endif %}
+
+</div>
+</div>
+
+{% endblock %}

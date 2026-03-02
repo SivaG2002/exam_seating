@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Rain Glass Effect</title>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- jQuery Transit -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.transit/0.9.12/jquery.transit.min.js"></script>
+
+<style>
+body{
+    background: #666;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+.bg{
+    background: #4e4e4e;
+    background-size: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+}
+
+ul.drops{
+    position: relative;
+    z-index: 1000;
+}
+
+.drops li{
+    position: absolute;
+    z-index: 100000;
+    display: block;
+    height: 25px;
+    width:25px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.03)
+    radial-gradient(ellipse at center 75%, #ffffff, rgba(255,255,255,0) 60%);
+    box-shadow:
+        inset 0 0px 6px rgba(0,0,0,.5),
+        inset 0 -1px 6px rgba(0,0,0,.4),
+        inset 0 8px 3px rgba(0,0,0,.3),
+        inset 0 10px 3px rgba(255,255,255,.1),
+        0 3px 6px rgba(0,0,0,.5);
+}
+
+footer{
+    position:absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    z-index: 100;
+    opacity: .6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+<ul class="drops"></ul>
+
+<script>
+$(function(){
+    var ndrops = 200;
+    addDrops();
+    moveDrops();
+});
+
+function addDrops(){
+    var wW = $(window).width();
+    var wH = $(window).height();
+
+    for(var i=0; i<=200; i++){
+
+        var dp = "<li class='d" + i + "'></li>";
+
+        var dX =  Math.floor(Math.random()*wW) + "px";
+        var dY =  Math.floor(Math.random()*wH) + "px";
+        var dS = Math.random() * 0.3 + 0.2;
+        var dO = Math.random() * 0.8 + 0.2;
+        var dW = "25px";
+        var dH = Math.floor((Math.random()*20)+18) + "px";
+
+        $(".drops").append(dp);
+
+        $(".d" + i)
+            .css("opacity", dO)
+            .css("width", dW)
+            .css("height", dH)
+            .css({
+                x: dX,
+                y: dY,
+                scale: dS
+            });
+    }
+
+    setInterval(moveDrops, 2000);
+}
+
+function moveDrops(){
+    for(var i=0; i<=100; i++){
+        var randomIndex = Math.floor(Math.random()*200);
+        var goingDown = ".d" + randomIndex;
+
+        $(goingDown).transition({
+            y: "+=" + Math.floor((Math.random()*60)+20) + "px"
+        },
+        Math.floor((Math.random()*1500)+800),
+        "ease");
+    }
+}
+</script>
+
+</body>
+</html>

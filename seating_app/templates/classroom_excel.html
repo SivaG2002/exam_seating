@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+/* ==============================
+   CLASSROOM UPLOAD PAGE
+============================== */
+body {
+  background-color: black;
+}
+
+
+.classroom-upload-page {
+    min-height: 100vh;
+    background: radial-gradient(circle at top left, #111111, #000000 70%);
+    padding: 80px 20px 60px;
+    color: white;
+}
+
+.classroom-upload-container {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+/* Header */
+.page-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.page-header h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.page-header p {
+    color: rgba(255,255,255,0.6);
+}
+
+/* Glass Card */
+.glass-card-dark {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(25px);
+    border-radius: 25px;
+    padding: 40px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    margin-bottom: 40px;
+}
+
+/* Inputs */
+.form-control {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+}
+
+.form-control:focus {
+    background: rgba(255,255,255,0.15);
+    border-color: #ffcc00;
+    box-shadow: none;
+    color: white;
+}
+
+/* Buttons */
+.btn-yellow {
+    background: linear-gradient(135deg,#ffcc00,#ffaa00);
+    color: black;
+    border-radius: 50px;
+    padding: 10px 24px;
+    font-weight: 600;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-yellow:hover {
+    transform: scale(1.05);
+    box-shadow: 0 15px 40px rgba(255,200,0,0.5);
+}
+
+.btn-glass {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 50px;
+    padding: 10px 24px;
+    transition: all 0.3s ease;
+}
+
+.btn-glass:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+}
+
+/* Table */
+.table-dark-custom {
+    background: rgba(255,255,255,0.05);
+    color: white;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.table-dark-custom th {
+    background: rgba(255,255,255,0.1);
+}
+
+.table-dark-custom tr:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+.info-text {
+    color: rgba(255,255,255,0.7);
+}
+</style>
+
+<div class="classroom-upload-page">
+<div class="classroom-upload-container">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h2>Upload Classroom Excel File</h2>
+        <p>Import classroom capacity data before running seat allocation.</p>
+    </div>
+
+    <!-- UPLOAD CARD -->
+    <div class="glass-card-dark">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-4">
+                <input type="file" name="excel_file" accept=".xlsx,.xls" class="form-control" required>
+            </div>
+            <button type="submit" class="btn-yellow">Upload & Process</button>
+        </form>
+    </div>
+
+{% if has_uploaded %}
+
+    <!-- CLASSROOM DATA -->
+    <div class="glass-card-dark">
+
+        <h4 class="mb-4">Uploaded Classroom Data</h4>
+
+        <form method="post" class="mb-4" id="classroom-form">
+            {% csrf_token %}
+
+            <button type="button" class="btn-glass me-2" onclick="selectAllClassrooms()">Select All</button>
+            <button type="button" class="btn-glass me-2" onclick="deselectAllClassrooms()">Deselect All</button>
+            <button type="submit" name="action" value="add" class="btn-yellow me-2">Add Selected</button>
+            <button type="submit" name="action" value="clear" class="btn-glass">Clear Temp</button>
+
+            <div class="info-text mt-3">
+                Temporary selection count: <strong>{{ temp_count }}</strong>
+            </div>
+
+            <div style="overflow-x:auto; margin-top:20px;">
+                <table class="table table-dark-custom table-bordered">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="select-all-checkbox" onchange="handleSelectAllCheckbox()">
+                            </th>
+                            {% for col in columns %}
+                            <th>{{ col }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in excel_data %}
+                        <tr>
+                            <td>
+                                <input type="checkbox" name="selected_classrooms"
+                                       value="{{ forloop.counter0 }}"
+                                       class="classroom-checkbox">
+                            </td>
+                            {% for cell in row %}
+                            <td>{{ cell }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </form>
+
+        <!-- Pagination -->
+        {% if page_obj %}
+        <div class="mt-3">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="btn-glass me-2">Previous</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="btn-yellow">Next Page</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- NEXT STEP -->
+    <div class="d-flex justify-content-end mt-4">
+        <a href="{% url 'classroom_details_view' %}" class="btn-yellow">
+            Next Step →
+        </a>
+    </div>
+
+{% else %}
+    <div class="glass-card-dark text-center">
+        <p class="info-text">
+            No Excel file uploaded.
+            You may also <a href="{% url 'classroom_selection' %}" class="text-warning">Fetch from Database</a>.
+        </p>
+    </div>
+{% endif %}
+
+</div>
+</div>
+
+<!-- JS -->
+<script>
+function selectAllClassrooms() {
+    document.querySelectorAll('.classroom-checkbox').forEach(cb => cb.checked = true);
+    document.getElementById('select-all-checkbox').checked = true;
+}
+
+function deselectAllClassrooms() {
+    document.querySelectorAll('.classroom-checkbox').forEach(cb => cb.checked = false);
+    document.getElementById('select-all-checkbox').checked = false;
+}
+
+function handleSelectAllCheckbox() {
+    const isChecked = document.getElementById('select-all-checkbox').checked;
+    document.querySelectorAll('.classroom-checkbox').forEach(cb => cb.checked = isChecked);
+}
+</script>
+
+{% endblock %}

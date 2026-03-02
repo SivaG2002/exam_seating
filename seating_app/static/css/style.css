@@ -1,0 +1,37 @@
+body {
+    background: #000;               /* dark background for entire site */
+    color: #fff;                    /* light text for readability */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* override default bootstrap link colors so they remain visible */
+a {
+    color: #0d6efd;
+}
+a:hover {
+    color: #0a58ca;
+}
+
+/* ensure tables and cards are legible on dark background */
+.table {
+    color: #fff;
+}
+.card {
+    background-color: #1c1c1c;
+    border-color: #444;
+}
+.landing-container {
+    text-align: center;
+    margin-top: 100px;
+}
+.btn-primary {
+    background-color: #007bff;
+    border: none;
+    padding: 12px 32px;
+    font-size: 1.2rem;
+    border-radius: 6px;
+    transition: background 0.2s;
+}
+.btn-primary:hover {
+    background-color: #0056b3;
+}

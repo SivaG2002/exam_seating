@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+/* ==============================
+   TEACHER UPLOAD PAGE
+============================== */
+
+body {
+    background: #000;
+    color: white;
+}
+
+.teacher-upload-wrapper {
+    min-height: 100vh;
+    padding: 80px 20px 60px;
+}
+
+.teacher-upload-container {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+/* Glass Card */
+.glass-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 25px;
+    padding: 40px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    margin-bottom: 40px;
+}
+
+/* Titles */
+.section-title {
+    font-weight: 600;
+    margin-bottom: 25px;
+}
+
+/* Inputs */
+input[type="file"] {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 10px;
+    padding: 8px;
+}
+
+/* Buttons */
+.btn-primary-custom {
+    background: linear-gradient(135deg,#ffcc00,#ffaa00);
+    color: black;
+    border-radius: 50px;
+    padding: 8px 22px;
+    font-weight: 600;
+    border: none;
+    transition: 0.3s ease;
+}
+
+.btn-primary-custom:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 30px rgba(255,200,0,0.5);
+}
+
+.btn-glass {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 50px;
+    padding: 8px 22px;
+    transition: 0.3s ease;
+}
+
+.btn-glass:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+}
+
+.btn-danger-custom {
+    background: #ff4d4d;
+    border: none;
+    border-radius: 50px;
+    padding: 8px 20px;
+    color: white;
+}
+
+/* Table */
+.table-dark-custom {
+    background: rgba(255,255,255,0.05);
+    color: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.table-dark-custom th {
+    background: rgba(255,255,255,0.1);
+}
+
+.table-dark-custom tr:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+.alert-info {
+    background: rgba(0,123,255,0.2);
+    border: 1px solid rgba(0,123,255,0.4);
+    color: white;
+}
+</style>
+
+<div class="teacher-upload-wrapper">
+<div class="teacher-upload-container">
+
+    <!-- UPLOAD SECTION -->
+    <div class="glass-card">
+        <h2 class="section-title">Upload Teacher Excel File</h2>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+                <input type="file" name="excel_file" accept=".xlsx,.xls" required>
+            </div>
+            <button type="submit" class="btn-primary-custom">Upload</button>
+        </form>
+    </div>
+
+{% if has_uploaded %}
+
+    <!-- TEACHER TABLE SECTION -->
+    <div class="glass-card">
+        <h4 class="section-title">Uploaded Teacher Data</h4>
+
+        <form method="post" id="teacher-form">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <button type="button" class="btn-glass me-2" onclick="selectAllTeachers()">Select All</button>
+                <button type="button" class="btn-glass me-2" onclick="deselectAllTeachers()">Deselect All</button>
+                <button type="submit" name="action" value="add" class="btn-primary-custom me-2">
+                    Add Selected
+                </button>
+                <button type="submit" name="action" value="clear" class="btn-danger-custom">
+                    Clear Temp
+                </button>
+            </div>
+
+            <div class="mb-3">
+                Selected teachers: <strong>{{ temp_count }}</strong>
+            </div>
+
+            <div class="scroll-target" style="overflow-x:auto;">
+                <table class="table table-dark-custom table-bordered table-sm">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="select-all-checkbox"
+                                       onchange="handleSelectAllCheckbox()">
+                            </th>
+                            {% for col in columns %}
+                            <th>{{ col }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in excel_data %}
+                        <tr>
+                            {% if page_obj %}
+                                {% with start_index=page_obj.start_index %}
+                                <td>
+                                    <input type="checkbox"
+                                           name="selected_teachers"
+                                           value="{{ start_index|add:forloop.counter0 }}"
+                                           class="teacher-checkbox">
+                                </td>
+                                {% endwith %}
+                            {% else %}
+                                <td>
+                                    <input type="checkbox"
+                                           name="selected_teachers"
+                                           value="{{ forloop.counter0 }}"
+                                           class="teacher-checkbox">
+                                </td>
+                            {% endif %}
+
+                            {% for cell in row %}
+                            <td>{{ cell }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj %}
+            <div class="mt-3 d-flex justify-content-between">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn-glass">Previous</a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn-primary-custom">Next Page</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        </form>
+    </div>
+
+    <!-- NEXT BUTTON -->
+    <div class="d-flex justify-content-end mt-4">
+        <a href="{% url 'teacher_details_view' %}" class="btn-primary-custom">
+            Next →
+        </a>
+    </div>
+
+{% else %}
+    <div class="glass-card text-center">
+        <div class="alert alert-info">
+            No Excel file uploaded.
+            You may also
+            <a href="{% url 'teacher_selection' %}" class="text-warning">
+                Fetch from Database
+            </a>.
+        </div>
+    </div>
+{% endif %}
+
+</div>
+</div>
+
+<script>
+// auto-scroll first data table into view on load
+window.addEventListener('DOMContentLoaded', function() {
+    const t = document.querySelector('.scroll-target');
+    if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+function selectAllTeachers() {
+    document.querySelectorAll('.teacher-checkbox').forEach(cb => cb.checked = true);
+    document.getElementById('select-all-checkbox').checked = true;
+}
+
+function deselectAllTeachers() {
+    document.querySelectorAll('.teacher-checkbox').forEach(cb => cb.checked = false);
+    document.getElementById('select-all-checkbox').checked = false;
+}
+
+function handleSelectAllCheckbox() {
+    const checked = document.getElementById('select-all-checkbox').checked;
+    document.querySelectorAll('.teacher-checkbox').forEach(cb => cb.checked = checked);
+}
+</script>
+
+{% endblock %}

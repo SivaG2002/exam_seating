@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+html, body {
+    background: #000 !important;
+    color: white;
+}
+
+/* Wrapper */
+.arrangement-wrapper {
+    min-height: 100vh;
+    padding: 80px 20px 60px;
+}
+
+.arrangement-container {
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+/* Glass Section */
+.glass-section {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(25px);
+    border-radius: 20px;
+    padding: 35px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.7);
+    margin-bottom: 40px;
+}
+
+/* Stat Cards */
+.stat-card {
+    background: linear-gradient(135deg,#111,#1a1a1a);
+    border-radius: 18px;
+    padding: 25px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+}
+
+.stat-card h3 {
+    margin: 5px 0 0;
+    font-weight: 700;
+}
+
+/* Scroll Tables */
+.table-scroll-wrapper {
+    max-height: 400px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border-radius: 12px;
+    margin-top: 15px;
+}
+
+.table-scroll-wrapper thead th {
+    position: sticky;
+    top: 0;
+    background: #0a0a0a;
+    z-index: 5;
+}
+
+.table-dark-custom {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255,255,255,0.04);
+    color: white;
+}
+
+.table-dark-custom th,
+.table-dark-custom td {
+    padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.table-dark-custom tbody tr:hover {
+    background: rgba(255,255,255,0.07);
+}
+
+/* Seating Grid */
+.seating-wrapper {
+    overflow-x: auto;
+    padding: 20px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 15px;
+}
+
+.seating-cell {
+    width: 120px;
+    height: 120px;
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 6px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 10px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-y: auto;
+    background-color: #111;
+    color: white;
+}
+
+.seating-cell.filled {
+    background: linear-gradient(135deg,#0d1b2a,#1b263b);
+    border-color: #ffcc00;
+    font-weight: 500;
+}
+
+.seating-cell.empty {
+    background: #1a1a1a;
+    color: #555;
+}
+
+/* Buttons */
+.btn-primary-custom {
+    background: linear-gradient(135deg,#ffcc00,#ffaa00);
+    color: black;
+    border-radius: 50px;
+    padding: 10px 24px;
+    font-weight: 600;
+    border: none;
+    transition: 0.3s ease;
+}
+
+.btn-primary-custom:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 30px rgba(255,200,0,0.5);
+}
+
+.btn-glass {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 50px;
+    padding: 10px 22px;
+    transition: 0.3s ease;
+}
+
+.btn-glass:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+}
+</style>
+
+<div class="arrangement-wrapper">
+<div class="arrangement-container">
+
+    <div class="glass-section">
+        <h2>Exam Seating Arrangement</h2>
+        <p style="color: rgba(255,255,255,0.6);">
+            Final seating allocation across all classrooms
+        </p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="glass-section">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <small>Total Allocations</small>
+                    <h3>{{ total_allocations }}</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <small>Classrooms Filled</small>
+                    <h3>{{ total_classrooms }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Allocation Summary -->
+    <div class="glass-section">
+        <h4>Allocation Summary</h4>
+
+        <div class="table-scroll-wrapper scroll-target">
+            <table class="table-dark-custom">
+                <thead>
+                    <tr>
+                        <th>Year</th>
+                        <th>Department</th>
+                        <th>Roll Numbers</th>
+                        <th>Exam Class</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in allocation_summary %}
+                    <tr>
+                        <td><strong>{{ entry.year }}</strong></td>
+                        <td>{{ entry.dept|upper }}</td>
+                        <td>
+                            {% if entry.roll_range %}
+                                {{ entry.roll_range }}
+                            {% else %}
+                                {{ entry.roll_no }}
+                            {% endif %}
+                        </td>
+                        <td style="color:#ffcc00;">
+                            {{ entry.class_name }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Seating Layouts -->
+    <div class="glass-section">
+        <h4>Seating Layouts</h4>
+
+        {% for class_name, layout in seating_layouts.items %}
+        <div class="mb-5">
+            <h5 style="margin-top:20px;">{{ class_name }}</h5>
+
+            <div class="seating-wrapper">
+                <table style="border-collapse: collapse; margin: 0 auto;">
+                    {% for row in layout %}
+                    <tr>
+                        {% for cell in row %}
+                        <td class="seating-cell {% if cell != '-' %}filled{% else %}empty{% endif %}">
+                            {{ cell }}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex gap-3 justify-content-end mt-4 flex-wrap">
+        <a href="{% url 'summary_page' %}" class="btn-glass">
+            ← Back to Summary
+        </a>
+        <a href="{% url 'console_index' %}" class="btn-glass">
+            New Arrangement
+        </a>
+        <a href="{% url 'download_alloc_pdf' %}" class="btn-primary-custom">
+            Download Summary PDF
+        </a>
+        <a href="{% url 'download_seating_pdf' %}" class="btn-primary-custom">
+            Download Seating Layout PDF
+        </a>
+    </div>
+
+</div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+    const t = document.querySelector('.scroll-target');
+    if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+});
+</script>
+
+{% endblock %}

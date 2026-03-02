@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+/* ==============================
+   TEACHER DETAILS PAGE
+============================== */
+
+body {
+    background: #000;
+    color: white;
+}
+
+.teacher-details-wrapper {
+    min-height: 100vh;
+    padding: 80px 20px 60px;
+}
+
+.teacher-details-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Glass Card */
+.glass-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 25px;
+    padding: 40px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+
+/* Title */
+.section-title {
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+/* Scrollable Table Wrapper */
+.table-scroll-wrapper {
+    max-height: 500px;          /* vertical scroll */
+    overflow-y: auto;
+    overflow-x: auto;           /* horizontal scroll */
+    border-radius: 12px;
+}
+
+/* Custom Table */
+.table-dark-custom {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255,255,255,0.05);
+    color: white;
+}
+
+.table-dark-custom th,
+.table-dark-custom td {
+    padding: 10px 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Sticky header */
+.table-dark-custom thead th {
+    position: sticky;
+    top: 0;
+    background: rgba(0,0,0,0.9);
+    backdrop-filter: blur(10px);
+    z-index: 2;
+}
+
+/* Row hover */
+.table-dark-custom tbody tr:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+/* Scrollbar styling */
+.table-scroll-wrapper::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-thumb {
+    background: #ffcc00;
+    border-radius: 10px;
+}
+
+/* Button */
+.btn-primary-custom {
+    background: linear-gradient(135deg,#ffcc00,#ffaa00);
+    color: black;
+    border-radius: 50px;
+    padding: 10px 24px;
+    font-weight: 600;
+    border: none;
+    transition: 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-primary-custom:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 30px rgba(255,200,0,0.5);
+}
+</style>
+
+<div class="teacher-details-wrapper">
+<div class="teacher-details-container">
+
+    <div class="glass-card">
+
+        <h3 class="section-title">Teacher Details</h3>
+
+        <div class="mb-3">
+            Selected teachers: <strong>{{ temp_count }}</strong>
+        </div>
+
+        <div class="table-scroll-wrapper scroll-target">
+            <table class="table-dark-custom">
+                <thead>
+                    <tr>
+                        {% for col in columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if temp_teachers %}
+                        {% for row in temp_teachers %}
+                        <tr>
+                            {% for cell in row %}
+                            <td>{{ cell }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="{{ columns|length }}">
+                                <em>No teachers in temp set.</em>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="d-flex justify-content-end mt-4">
+        <a href="{% url 'seating_distribution' %}" class="btn-primary-custom">
+            Next →
+        </a>
+    </div>
+
+</div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+    const t = document.querySelector('.scroll-target');
+    if (t) {
+        t.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+});
+</script>
+
+{% endblock %}
