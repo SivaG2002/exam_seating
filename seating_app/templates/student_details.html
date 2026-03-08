@@ -2,9 +2,10 @@
 {% block content %}
 
 <style>
-    body {
-        background-color: black;
-    }
+body {
+    background-color: black;
+}
+
 /* ==============================
    STUDENT DETAILS PAGE
 ============================== */
@@ -45,6 +46,40 @@
     border: 1px solid rgba(255,255,255,0.15);
     box-shadow: 0 25px 60px rgba(0,0,0,0.5);
     margin-bottom: 40px;
+}
+
+/* ==============================
+   SCROLLABLE TABLE WRAPPER
+============================== */
+
+.table-scroll-wrapper {
+    max-height: 450px;        /* vertical scroll height */
+    overflow-y: auto;
+    overflow-x: auto;
+    border-radius: 15px;
+}
+
+/* Sticky header */
+.table-scroll-wrapper thead th {
+    position: sticky;
+    top: 0;
+    background: #111;
+    z-index: 5;
+}
+
+/* Custom Scrollbar */
+.table-scroll-wrapper::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-thumb {
+    background: #ffcc00;
+    border-radius: 10px;
+}
+
+.table-scroll-wrapper::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
 }
 
 /* Table */
@@ -119,7 +154,7 @@
             Temporary selection count: <strong>{{ temp_count }}</strong>
         </div>
 
-        <div class="scroll-target" style="overflow-x:auto;">
+        <div class="table-scroll-wrapper scroll-target">
             <table class="table table-dark-custom table-bordered table-sm">
                 <thead>
                     <tr>
@@ -148,7 +183,6 @@
             </table>
         </div>
 
-
     </div>
 
     {% if seating_result %}
@@ -156,7 +190,7 @@
     <div class="glass-card-dark">
         <h5 class="section-title">Seating Algorithm Output</h5>
 
-        <div class="scroll-target" style="overflow-x:auto;">
+        <div class="table-scroll-wrapper">
             <table class="table table-dark-custom table-bordered table-sm">
                 <thead>
                     <tr>
@@ -190,7 +224,6 @@
 </div>
 
 <script>
-// scroll to first table container on load
 window.addEventListener('DOMContentLoaded', function() {
     const t = document.querySelector('.scroll-target');
     if (t) t.scrollIntoView({behavior:'smooth', block:'start'});

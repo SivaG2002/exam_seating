@@ -1122,15 +1122,15 @@ def arrangement_page(request):
                 # bench_cell is a list of students in this bench
                 bench_display = []
                 for student in bench_cell:
-                    # Format: year_dept_roll (e.g., "2_civil_12")
+                    # Format: Y{year}_{DEPT}_{roll} (e.g., "Y1_AI_1")
                     year = student.get('year', '')
-                    dept = student.get('dept', '').lower()
+                    dept = student.get('dept', '').upper()
                     roll = student.get('roll_no', '')
                     bench_display.append(f"{year}_{dept}_{roll}")
                 
-                # Join students in bench with newline for display
+                # Join students in bench with pipe separator for horizontal display
                 if bench_display:
-                    row_display.append('\n'.join(bench_display))
+                    row_display.append('⠀⠀|⠀⠀'.join(bench_display))
                 else:
                     row_display.append("-")
             layout.append(row_display)
